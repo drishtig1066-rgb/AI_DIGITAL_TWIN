@@ -18,9 +18,9 @@ from modules.occupancy import load_campus_data, occupancy_status, load_energy_da
 from modules.database import create_history_table, save_occupancy_history, DB_FILE
 
 
-st.set_page_config(page_title="LNCT Smart Campus Digital Twin", page_icon="🏫", layout="wide")
-st.title("🏫 LNCT – AI Digital Twin for Smart Campus")
-st.caption("Prototype dashboard | Sample occupancy data — not live LNCT measurements")
+st.set_page_config(page_title="Smart Campus Digital Twin", page_icon="🏫", layout="wide")
+st.title("🏫 AI Digital Twin for Smart Campus")
+st.caption("Prototype dashboard | Sample occupancy data — not live measurements")
 create_history_table()
 
 st_autorefresh(
@@ -555,7 +555,7 @@ else:
         st.warning(f'{row["area_name"]}: {row["occupancy_pct"]:.1f}% occupied ({row["current_occupancy"]}/{row["capacity"]})')
 
 if show_sample_note:
-    st.info("Important: All figures currently come from illustrative sample data. They do not represent verified real-time occupancy at LNCT.")
+    st.info("Important: All figures currently come from illustrative sample data. They do not represent verified real-time occupancy at This campus .")
 
 
 
@@ -686,7 +686,7 @@ csv_data = report_df.to_csv(index=False).encode("utf-8")
 st.download_button(
     label="Download Occupancy Report",
     data=csv_data,
-    file_name="LNCT_Occupancy_Report.csv",
+    file_name="Campus_Occupancy_Report.csv",
     mime="text/csv"
 )
 

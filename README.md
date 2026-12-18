@@ -1,6 +1,8 @@
+<<<<<<< HEAD
 # AI Digital Twin for Smart Campus
 
 This project currently uses illustrative sample data and does not represent verified live campus occupancy.
+
 
 ## Run on Mac
 

@@ -7,7 +7,7 @@ from sklearn.ensemble import RandomForestRegressor
 def predict_occupancy(df, target_hour=14):
     """
     Demo occupancy prediction model.
-    Training records are simulated, not actual historical LNCT data.
+    Training records are simulated, not actual historical campus data.
     """
 
     np.random.seed(42)
