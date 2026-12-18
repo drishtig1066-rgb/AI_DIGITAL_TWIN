@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LNCT Smart Campus 3D</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #dce8e2;
+}
+#info {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 2;
+  background: white;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px #0002;
+}
+#info h3 { margin: 0 0 6px; color: #173b35; }
+#info p { margin: 0; font-size: 12px; color: #555; }
+#details {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  width: 220px;
+  padding: 16px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px #0002;
+  display: none;
+  z-index: 2;
+}
+#details h3 { margin-top: 0; }
+#details p { font-size: 13px; }
+#legend {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  background: white;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  z-index: 2;
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="info">
+  <h3>LNCT Smart Campus</h3>
+  <p>3D Digital Twin | Schematic Prototype</p>
+  <p>Drag to rotate • Scroll to zoom • Click a building</p>
+</div>
+
+<div id="details">
+  <h3 id="areaName">Campus Area</h3>
+  <p id="areaType"></p>
+  <p id="people"></p>
+  <p id="capacity"></p>
+  <p id="occupancy"></p>
+  <p id="status"></p>
+</div>
+
+<div id="legend">
+  <div><span class="dot" style="background:#22a06b"></span>Normal</div>
+  <div><span class="dot" style="background:#e5b52e"></span>Busy</div>
+  <div><span class="dot" style="background:#e87932"></span>Near capacity</div>
+  <div><span class="dot" style="background:#dc4545"></span>Full</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+const campusData = __CAMPUS_DATA__; // This should be replaced with actual campus data in JSON format
+ 
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9d3ca);
+
+const camera = new THREE.PerspectiveCamera(
+  50, window.innerWidth/window.innerHeight, 0.1, 1000
+);
+camera.position.set(45, 48, 65);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 0, 5);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x718b75, 2));
+
+const sunlight = new THREE.DirectionalLight(0xffffff, 1.5);
+sunlight.position.set(30, 60, 30);
+scene.add(sunlight);
+
+// Campus ground
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(90, 90),
+  new THREE.MeshStandardMaterial({color:0x83b88a})
+);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -0.1;
+scene.add(ground);
+
+// Roads
+function makeRoad(x,z,w,d) {
+  const road = new THREE.Mesh(
+    new THREE.BoxGeometry(w,0.08,d),
+    new THREE.MeshStandardMaterial({color:0x59646a})
+  );
+  road.position.set(x,0,z);
+  scene.add(road);
+}
+makeRoad(0, -4, 76, 5);
+makeRoad(0, 12, 76, 4);
+makeRoad(0, 27, 76, 4);
+makeRoad(0, 8, 4, 65);
+
+// Building colours based on occupancy
+function getColor(percent) {
+  if (percent >= 100) return 0xdc4545;
+  if (percent >= 80) return 0xe87932;
+  if (percent >= 60) return 0xe5b52e;
+  return 0x22a06b;
+}
+
+const buildings = [];
+
+function addLabel(name,x,y,z) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 100;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,512,100);
+  ctx.fillStyle = "#173b35";
+  ctx.font = "bold  thirtypx Arial";
+  ctx.font = "bold 30px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(name,256,62);
+  const texture = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({map:texture, transparent:true})
+  );
+  sprite.position.set(x,y,z);
+  sprite.scale.set(9,1.8,1);
+  scene.add(sprite);
+}
+
+campusData.forEach((area) => {
+  const percent = area.people / area.capacity * 100;
+  const height = area.type === "Hostel" ? 9 : 6;
+
+  const building = new THREE.Mesh(
+    new THREE.BoxGeometry(7, height, 7),
+    new THREE.MeshStandardMaterial({
+      color:getColor(percent),
+      roughness:0.7
+    })
+  );
+
+  building.position.set(area.x, height/2, area.z);
+  building.userData = area;
+  scene.add(building);
+  buildings.push(building);
+
+  // Roof
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(7.3,0.5,7.3),
+    new THREE.MeshStandardMaterial({color:0xe5e7eb})
+  );
+  roof.position.set(area.x,height+0.2,area.z);
+  scene.add(roof);
+
+  addLabel(area.name,area.x,height+2,area.z);
+});
+
+// Trees around the campus
+function addTree(x,z) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.25,0.35,2,8),
+    new THREE.MeshStandardMaterial({color:0x795548})
+  );
+  trunk.position.set(x,1,z);
+  scene.add(trunk);
+
+  const leaves = new THREE.Mesh(
+    new THREE.SphereGeometry(1.5,10,10),
+    new THREE.MeshStandardMaterial({color:0x247a43})
+  );
+  leaves.position.set(x,2.8,z);
+  scene.add(leaves);
+}
+
+for(let i=0;i<30;i++) {
+  const x = (Math.random()-0.5)*80;
+  const z = (Math.random()-0.5)*80;
+  addTree(x,z);
+}
+
+// Click building to view occupancy details
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+window.addEventListener("click", function(event) {
+  mouse.x = (event.clientX / window.innerWidth)*2-1;
+  mouse.y = -(event.clientY / window.innerHeight)*2+1;
+
+  raycaster.setFromCamera(mouse,camera);
+  const hits = raycaster.intersectObjects(buildings);
+
+  if(hits.length > 0) {
+    const a = hits[0].object.userData;
+    const percent = (a.people/a.capacity*100).toFixed(1);
+
+    document.getElementById("details").style.display = "block";
+    document.getElementById("areaName").textContent = a.name;
+    document.getElementById("areaType").textContent = "Type: "+a.type;
+    document.getElementById("people").textContent = "People: "+a.people;
+    document.getElementById("capacity").textContent = "Capacity: "+a.capacity;
+    document.getElementById("occupancy").textContent = "Occupancy: "+percent+"%";
+
+    let status = percent >= 100 ? "Full" :
+      percent >= 80 ? "Near capacity" :
+      percent >= 60 ? "Busy" : "Normal";
+
+    document.getElementById("status").textContent = "Status: "+status;
+  }
+});
+
+window.addEventListener("resize", function() {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>

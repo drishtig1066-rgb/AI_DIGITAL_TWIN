@@ -1,0 +1,14 @@
+area_id,area_name,area_type,capacity,current_occupancy,category,occupancy_pct
+A001,Academic Block 1,Classrooms,600,245,Academic,40.8
+A002,Academic Block 2,Classrooms,550,310,Academic,56.4
+A003,Academic Block 3,Classrooms,500,220,Academic,44.0
+L001,Central Library,Library,300,165,Learning,55.0
+L002,Computer Labs,Laboratories,240,130,Learning,54.2
+L003,Engineering Labs,Laboratories,180,92,Learning,51.1
+C001,Main Canteen,Canteen,250,140,Facilities,56.0
+H001,Boys Hostel,Hostel,800,610,Residential,76.2
+H002,Girls Hostel,Hostel,600,420,Residential,70.0
+P001,Main Parking,Parking,400,275,Transport,68.8
+S001,Sports Ground,Sports,500,85,Sports,17.0
+M001,Administration Block,Administration,120,48,Administration,40.0
+E001,Auditorium,Event Space,350,0,Events,0.0

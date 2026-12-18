@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
+.agents/
+LNCT_Digital_Twin_Starter.zip
+Practice_Excel.html
