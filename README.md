@@ -6,7 +6,7 @@ This project currently uses illustrative sample data and does not represent veri
 
 1. Open Terminal and navigate to the project folder:
 
-   `cd ~/Downloads/AI_Digital_Twin_Smart_Campus`
+   `cd ~/Downloads/LNCT_Digital_Twin`
 
    (Adjust the path if you extracted the project elsewhere.)
 
